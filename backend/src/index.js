@@ -6,6 +6,8 @@ const cors = require('cors');
 const authRoutes = require('./routes/auth.routes');
 const boardRoutes = require('./routes/board.routes');
 const cardRoutes = require('./routes/card.routes');
+const activityRoutes = require('./routes/activity.routes');
+const commentRoutes = require('./routes/comment.routes');
 const { notFound, errorHandler } = require('./middleware/error.middleware');
 const { initSocket } = require('./socket/socketHandler');
 
@@ -22,6 +24,8 @@ app.get('/health', (_req, res) => res.json({ status: 'ok', uptime: process.uptim
 app.use('/api/auth', authRoutes);
 app.use('/api/boards', boardRoutes);
 app.use('/api/cards', cardRoutes);
+app.use('/api', activityRoutes);
+app.use('/api', commentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
