@@ -14,8 +14,10 @@ model User {
   name      String
   createdAt DateTime @default(now())
 
-  ownedBoards Board[] @relation("BoardOwner")
+  ownedBoards Board[]    @relation("BoardOwner")
   cards       Card[]
+  activities  Activity[]
+  comments    Comment[]
 
   @@map("users")
 }
@@ -60,6 +62,47 @@ model Card {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
+  activities Activity[]
+  comments   Comment[]
+
   @@unique([columnId, order])
   @@map("cards")
+}
+
+model Activity {
+  id        String       @id @default(uuid())
+  type      ActivityType
+  cardId    String
+  card      Card         @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  metadata  Json
+  createdAt DateTime     @default(now())
+
+  @@index([cardId, createdAt])
+  @@map("activities")
+}
+
+enum ActivityType {
+  CARD_CREATED
+  CARD_TITLE_UPDATED
+  CARD_DESCRIPTION_UPDATED
+  CARD_MOVED
+  CARD_MOVED_BACKWARDS
+  COMMENT_ADDED
+  COMMENT_DELETED
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  text      String
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cardId, createdAt])
+  @@map("comments")
 }
