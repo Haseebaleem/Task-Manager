@@ -8,13 +8,16 @@ function errorHandler(err, req, res, _next) {
   if (status >= 500) {
     console.error('[error]', err);
   }
-  res.status(status).json({ error: message });
+  const body = { error: message };
+  if (err.code) body.code = err.code;
+  res.status(status).json(body);
 }
 
 class HttpError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code) {
     super(message);
     this.status = status;
+    if (code) this.code = code;
   }
 }
 

@@ -21,6 +21,12 @@ const updateCardSchema = z.object({
       description: z.string().trim().max(2000).optional().nullable(),
       columnId: z.string().uuid().optional(),
       order: z.number().int().min(0).optional(),
+      reason: z
+        .string()
+        .trim()
+        .min(3, 'Reason must be at least 3 characters')
+        .max(500, 'Reason must be at most 500 characters')
+        .optional(),
     })
     .refine((v) => Object.keys(v).length > 0, { message: 'At least one field is required' }),
 });
