@@ -5,6 +5,12 @@ import { authApi } from '../api/auth.api';
 import { useAuthStore } from '../stores/auth.store';
 import Button from '../components/UI/Button';
 import Input from '../components/UI/Input';
+import ServerWakeNotice from '../components/ServerWakeNotice';
+
+const DEMO_ACCOUNTS = [
+  { label: 'Alice', email: 'alice@demo.local', password: 'Demo12345' },
+  { label: 'Bob', email: 'bob@demo.local', password: 'Demo12345' },
+];
 
 export default function Login() {
   const navigate = useNavigate();
@@ -43,10 +49,30 @@ export default function Login() {
           <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
           <p className="text-sm text-gray-600 mt-1">Log in to your boards</p>
         </div>
+        <ServerWakeNotice />
         <form
           onSubmit={onSubmit}
           className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4"
         >
+          <div className="rounded-md bg-indigo-50 border border-indigo-100 p-3 text-sm text-indigo-900">
+            <p className="font-medium">Try the live demo</p>
+            <p className="mt-0.5 text-indigo-800/80">
+              Log in as Alice in one window and Bob in another (or a private window), open the
+              shared demo board in both, and move a card.
+            </p>
+            <div className="mt-2 flex gap-2">
+              {DEMO_ACCOUNTS.map((a) => (
+                <button
+                  key={a.email}
+                  type="button"
+                  onClick={() => setForm({ email: a.email, password: a.password })}
+                  className="rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                >
+                  Fill {a.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <Input
             label="Email"
             name="email"

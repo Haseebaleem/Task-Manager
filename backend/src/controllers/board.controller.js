@@ -30,8 +30,8 @@ async function createBoard(req, res, next) {
 async function listBoards(req, res, next) {
   try {
     const boards = await prisma.board.findMany({
-      where: { ownerId: req.user.id },
-      orderBy: { updatedAt: 'desc' },
+      where: { OR: [{ ownerId: req.user.id }, { isDemo: true }] },
+      orderBy: [{ isDemo: 'desc' }, { updatedAt: 'desc' }],
       include: {
         _count: { select: { cards: true } },
         owner: { select: { id: true, name: true, email: true } },
@@ -71,6 +71,9 @@ async function deleteBoard(req, res, next) {
   try {
     const board = await prisma.board.findUnique({ where: { id: req.params.id } });
     if (!board) throw new HttpError(404, 'Board not found');
+    if (board.isDemo) {
+      throw new HttpError(403, 'The shared demo board cannot be deleted');
+    }
     if (board.ownerId !== req.user.id) {
       throw new HttpError(403, 'Only the board owner can delete this board');
     }
