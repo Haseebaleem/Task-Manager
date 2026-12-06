@@ -19,6 +19,23 @@ This isn't a kanban clone — it's a kanban built with the discipline of a real 
 
 ---
 
+## 🎬 Live demo
+
+**https://task-manager-web-gray.vercel.app**
+
+| Account | Email | Password |
+|---|---|---|
+| Alice | `alice@demo.local` | `Demo12345` |
+| Bob | `bob@demo.local` | `Demo12345` |
+
+Log in as Alice in one window and Bob in another (or a private window), open the **Shared demo board** in both and move, add or comment on a card: the other window updates instantly over Socket.io, and the presence badge shows who is online. The login page has one-click buttons for both accounts. The shared demo board is listed for every user and cannot be deleted.
+
+The API runs on a free Render instance that sleeps when idle, so the first request can take up to a minute; the login page shows a notice while it wakes up.
+
+**Hosting:** frontend on Vercel (static, SPA fallback), API + Socket.io on Render (`render.yaml`, Node web service: `npm run start:prod` applies migrations and the idempotent demo seed, then starts the server), PostgreSQL on Neon. Env: `DATABASE_URL` (direct URL), `JWT_ACCESS_SECRET` (32+ chars), `FRONTEND_URL` (CORS for HTTP and WebSocket); frontend `VITE_API_URL` and `VITE_SOCKET_URL`.
+
+---
+
 ## ✨ Features
 
 ### Real-Time Collaboration
