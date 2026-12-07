@@ -1,110 +1,286 @@
 generator client {
-  provider = "prisma-client-js"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BoardRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum Priority {
+  NONE
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ActivityType {
+  BOARD_CREATED
+  BOARD_UPDATED
+  MEMBER_ADDED
+  MEMBER_ROLE_CHANGED
+  MEMBER_REMOVED
+  COLUMN_CREATED
+  COLUMN_UPDATED
+  COLUMN_DELETED
+  CARD_CREATED
+  CARD_UPDATED
+  CARD_MOVED
+  CARD_MOVED_BACK
+  CARD_COMPLETED
+  CARD_ARCHIVED
+  CARD_RESTORED
+  CARD_DELETED
+  COMMENT_ADDED
+}
+
+enum NotificationType {
+  ASSIGNED
+  MENTIONED
+  COMMENTED
+  REPLIED
+  ADDED_TO_BOARD
+  MOVED_BACK
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  ARCHIVED
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String
-  createdAt DateTime @default(now())
+  id          String    @id @default(uuid())
+  email       String    @unique
+  password    String
+  name        String
+  /// Hue (0-359) of the avatar.
+  avatarHue   Int       @default(270)
+  role        Role      @default(USER)
+  suspended   Boolean   @default(false)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-  ownedBoards Board[]    @relation("BoardOwner")
-  cards       Card[]
-  activities  Activity[]
-  comments    Comment[]
-
-  @@map("users")
+  memberships   BoardMember[]
+  createdBoards Board[]        @relation("BoardCreator")
+  createdCards  Card[]         @relation("CardCreator")
+  assignments   CardAssignee[]
+  comments      Comment[]
+  activities    Activity[]
+  notifications Notification[] @relation("NotificationRecipient")
+  sentNotices   Notification[] @relation("NotificationActor")
 }
 
 model Board {
-  id        String   @id @default(uuid())
-  name      String
-  ownerId   String
-  owner     User     @relation("BoardOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  // Public demo board: listed for every user and cannot be deleted.
-  isDemo    Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  /// Accent colour key (see the web app's BOARD_COLORS).
+  color       String    @default("violet")
+  /// Short prefix for card numbers, e.g. WEB-12.
+  key         String
+  nextNumber  Int       @default(1)
+  /// The public demo boards: reset every night.
+  isDemo      Boolean   @default(false)
+  createdById String
+  createdBy   User      @relation("BoardCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-  columns BoardColumn[]
-  cards   Card[]
-
-  @@map("boards")
+  members       BoardMember[]
+  columns       Column[]
+  cards         Card[]
+  labels        Label[]
+  activities    Activity[]
+  notifications Notification[]
 }
 
-model BoardColumn {
-  id      String @id @default(uuid())
-  name    String
-  order   Int
-  boardId String
-  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  cards   Card[]
+model BoardMember {
+  boardId  String
+  userId   String
+  role     BoardRole @default(EDITOR)
+  joinedAt DateTime  @default(now())
+  board    Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([boardId, order])
-  @@map("board_columns")
+  @@id([boardId, userId])
+  @@index([userId])
+}
+
+model Column {
+  id       String  @id @default(uuid())
+  boardId  String
+  name     String
+  position Float
+  /// Soft limit: the column header turns amber when it holds more cards.
+  wipLimit Int?
+  /// Cards moved here count as completed.
+  isDone   Boolean @default(false)
+  board    Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  cards    Card[]
+
+  @@index([boardId, position])
 }
 
 model Card {
-  id          String      @id @default(uuid())
+  id          String    @id @default(uuid())
+  boardId     String
+  columnId    String
+  number      Int
   title       String
   description String?
-  order       Int
-  columnId    String
-  column      BoardColumn @relation(fields: [columnId], references: [id], onDelete: Cascade)
-  boardId     String
-  board       Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  priority    Priority  @default(NONE)
+  dueDate     DateTime?
+  position    Float
   createdById String
-  createdBy   User        @relation(fields: [createdById], references: [id])
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  completedAt DateTime?
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
+  board     Board           @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  column    Column          @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  createdBy User            @relation("CardCreator", fields: [createdById], references: [id])
+  assignees CardAssignee[]
+  labels    CardLabel[]
+  checklist ChecklistItem[]
+  comments  Comment[]
   activities Activity[]
-  comments   Comment[]
+  notifications Notification[]
 
-  @@unique([columnId, order])
-  @@map("cards")
+  @@unique([boardId, number])
+  @@index([columnId, position])
+  @@index([boardId, archivedAt])
+}
+
+model CardAssignee {
+  cardId     String
+  userId     String
+  assignedAt DateTime @default(now())
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, userId])
+  @@index([userId])
+}
+
+model Label {
+  id      String      @id @default(uuid())
+  boardId String
+  name    String
+  color   String
+  board   Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  cards   CardLabel[]
+
+  @@unique([boardId, name])
+}
+
+model CardLabel {
+  cardId  String
+  labelId String
+  card    Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, labelId])
+}
+
+model ChecklistItem {
+  id        String   @id @default(uuid())
+  cardId    String
+  text      String
+  done      Boolean  @default(false)
+  position  Int
+  createdAt DateTime @default(now())
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, position])
+}
+
+model Comment {
+  id        String    @id @default(uuid())
+  cardId    String
+  authorId  String
+  /// One level of replies: a reply's parent is always a top-level comment.
+  parentId  String?
+  body      String
+  editedAt  DateTime?
+  createdAt DateTime  @default(now())
+  card      Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("Replies")
+
+  @@index([cardId, createdAt])
 }
 
 model Activity {
   id        String       @id @default(uuid())
-  type      ActivityType
-  cardId    String
-  card      Card         @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  boardId   String
+  cardId    String?
   userId    String
-  user      User         @relation(fields: [userId], references: [id])
-  metadata  Json
+  type      ActivityType
+  metadata  Json         @default("{}")
   createdAt DateTime     @default(now())
+  board     Board        @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  card      Card?        @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([boardId, createdAt])
   @@index([cardId, createdAt])
-  @@map("activities")
+  @@index([userId, createdAt])
 }
 
-enum ActivityType {
-  CARD_CREATED
-  CARD_TITLE_UPDATED
-  CARD_DESCRIPTION_UPDATED
-  CARD_MOVED
-  CARD_MOVED_BACKWARDS
-  COMMENT_ADDED
-  COMMENT_DELETED
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  actorId   String
+  type      NotificationType
+  boardId   String
+  cardId    String?
+  /// Short excerpt (comment text, reason).
+  text      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor     User             @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  board     Board            @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  card      Card?            @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
 }
 
-model Comment {
-  id        String   @id @default(uuid())
-  text      String
-  cardId    String
-  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
-  authorId  String
-  author    User     @relation(fields: [authorId], references: [id])
-  createdAt DateTime @default(now())
+model Inquiry {
+  id        String        @id @default(uuid())
+  name      String
+  email     String
+  company   String?
+  topic     String        @default("general")
+  message   String
+  status    InquiryStatus @default(NEW)
+  ipAddress String?
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+/// Small key/value store (last demo reset).
+model AppSetting {
+  key       String   @id
+  value     Json
   updatedAt DateTime @updatedAt
-
-  @@index([cardId, createdAt])
-  @@map("comments")
 }
