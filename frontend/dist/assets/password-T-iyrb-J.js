@@ -1,0 +1,1 @@
+import{s as e}from"./forms-DipyoQkX.js";const a=e().min(10,"At least 10 characters").max(128).regex(/[a-z]/,"Add a lower-case letter").regex(/[A-Z]/,"Add an upper-case letter").regex(/\d/,"Add a digit");export{a as p};

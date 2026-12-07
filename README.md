@@ -1,370 +1,194 @@
 # Task-Manager
 
-> Real-time collaborative kanban board with multi-user authentication, activity timelines, threaded comments, and a complete audit trail. Built with React, Socket.io, Node.js, Express, PostgreSQL, and Prisma — designed for teams that need accountability alongside collaboration.
+> Real-time Kanban boards for small teams. When one person drags a card, everyone on the board sees it move. Assign people, set due dates and priorities, keep a checklist, talk on the card with replies and @mentions, and see what moved and why: a card sent back to an earlier column needs a reason. Built with React 19, TypeScript, Socket.io, Express 5, PostgreSQL and Prisma 7.
 
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Socket.io](https://img.shields.io/badge/Socket.io-4-010101?logo=socketdotio&logoColor=white)](https://socket.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Prisma](https://img.shields.io/badge/Prisma-6.x-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![Tests](https://img.shields.io/badge/Tests-57_passing-brightgreen?style=flat-square)]()
+[![Node.js](https://img.shields.io/badge/Node.js-22.12+-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Socket.io](https://img.shields.io/badge/Socket.io-4.8-010101?logo=socketdotio&logoColor=white)](https://socket.io/)
+[![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
-## 🎯 About
-
-Task-Manager is a real-time collaborative kanban application designed around three principles: every team action is visible to all members instantly, every change is captured in an audit trail for accountability, and backward transitions (moving a task to an earlier column) require an explicit reason so teams can analyze workflow friction over time. The codebase demonstrates production patterns for real-time collaboration including transactional ordering algorithms, optimistic UI mutations with server-side authority, threaded comments with WebSocket fan-out, and Socket.io room-based isolation for multi-board support.
-
-This isn't a kanban clone — it's a kanban built with the discipline of a real product, including the kind of audit and accountability features that distinguish team tools from individual ones.
-
----
-
-## 🎬 Live demo
+## 🔗 Live demo
 
 **https://task-manager-web-gray.vercel.app**
 
-| Account | Email | Password |
+The sign-in page has one-click demo buttons. **Team member** fills in Alice; press it again for Bob, Carol and Dan. **Admin** fills in the admin.
+
+| Who | Email | Password |
 |---|---|---|
-| Alice | `alice@demo.local` | `Demo12345` |
-| Bob | `bob@demo.local` | `Demo12345` |
+| Team members | `alice@demo.local`, `bob@demo.local`, `carol@demo.local`, `dan@demo.local` | `Demo12345!` |
+| Admin | `admin@demo.local` | `Admin12345!` |
 
-Log in as Alice in one window and Bob in another (or a private window), open the **Shared demo board** in both and move, add or comment on a card: the other window updates instantly over Socket.io, and the presence badge shows who is online. The login page has one-click buttons for both accounts. The shared demo board is listed for every user and cannot be deleted.
+To see the real-time part, sign in as Alice in one window and as Bob in a private window, open the same board and move a card. The three demo boards (Website relaunch, Mobile app v2, Spring campaign) reset once a day. You can also create your own free account: it starts with a welcome board. Every page opens with a short guided tour; the **?** button in the top bar replays it.
 
-The API runs on a free Render instance that sleeps when idle, so the first request can take up to a minute; the login page shows a notice while it wakes up.
-
-**Hosting:** frontend on Vercel (static, SPA fallback), API + Socket.io on Render (`render.yaml`, Node web service: `npm run start:prod` applies migrations and the idempotent demo seed, then starts the server), PostgreSQL on Neon. Env: `DATABASE_URL` (direct URL), `JWT_ACCESS_SECRET` (32+ chars), `FRONTEND_URL` (CORS for HTTP and WebSocket); frontend `VITE_API_URL` and `VITE_SOCKET_URL`.
+The API runs on Render's free plan, so the first request after a quiet spell can take up to a minute while it wakes up.
 
 ---
 
 ## ✨ Features
 
-### Real-Time Collaboration
-- ⚡ Live card updates across all connected clients (Socket.io rooms)
-- 👥 Multi-user board membership with role-based permissions
-- 🔔 Instant notifications for assignments, comments, and status changes
-- 🟢 Presence indicators showing who's currently viewing a board
+### Boards
+- **Live for everyone**: card changes, moves, comments and board settings arrive over Socket.io; nothing is polled
+- **Presence**: avatars of the teammates on the board, and a ring on the card each of them has open
+- **Drag and drop** within and between columns with a mouse, touch (press and hold) or the keyboard, with an optimistic move that the server confirms
+- **Moving back needs a reason** (quick picks or your own words); it goes into the card's history and to the people on the card
+- Columns with **work-in-progress limits** and a **done column** (cards dropped there count as completed)
+- **Filters**: search by title or card number (`WEB-12`), people, unassigned, labels, priority, overdue / this week / no date, plus "My cards"
+- **Board or list view** (remembered per board), an **activity** feed, **archived** cards with restore
+- Keyboard: `n` new card, `/` search, `Esc` closes the card panel
+- Templates for new boards: simple, software sprint, content calendar, blank
 
-### Task Management
-- 📋 Drag-and-drop card movement between columns
-- 🏷️ Labels, priorities, due dates, and assignees per card
-- 📎 Card detail view with description, checklists, and attachments
-- 🔄 Backward transition modal — moving a card to an earlier column requires a documented reason
+### Cards
+- A number per board (`WEB-12`), title, description, priority, due date, assignees, labels
+- Checklist with progress, rename and delete
+- Comments with **replies** and **@mentions** (a menu of board members as you type), edit and delete
+- Per-card history and a shareable link (`?card=` in the address)
 
-### Activity & Accountability
-- 📜 Per-card activity timeline showing every change with actor + timestamp
-- 💬 Threaded comments with real-time updates and edit history
-- 🔍 Complete audit log capturing every mutation (created, updated, moved, deleted, commented)
-- 📊 Board-level activity feed for team oversight
+### People and roles
+- Per board: **owner** (members, settings, delete), **editor** (cards, columns, labels), **viewer** (read only)
+- Invite by email, change roles, remove people or leave a board; the last owner cannot leave
+- **Notifications** for assignments, mentions, replies, comments on your cards, cards sent back and boards you were added to: live in the bell, with a full page and "mark all read"
+- **Home dashboard**: your open, overdue, due-this-week and finished cards, team throughput over 14 days, your cards by priority, what is coming up and the latest activity
+- **My tasks**: every card assigned to you across all boards, with filters kept in the address
 
-### Architecture
-- 🔢 Sentinel-offset ordering algorithm — drag-and-drop reorders in O(1) per move without periodic renumbering
-- 🔐 JWT authentication with role-based middleware
-- 🗄️ PostgreSQL with Prisma ORM for type-safe queries
-- 🧩 Transactional operations preventing race conditions during concurrent edits
+### Admin
+- Overview: people, weekly actives, boards, cards, sign-ups and actions per day
+- People: search, suspend (open tabs are disconnected at once) and restore, make or remove admins; demo accounts are protected
+- Inbox: messages from the public contact page
+- Admins manage accounts, not content: they cannot open boards they are not members of
 
----
-
-## 💡 Design Decisions
-
-### Why Socket.io over raw WebSockets
-
-Raw WebSockets give you a bidirectional pipe and nothing else. For a real-time app you immediately need rooms (so a board update doesn't broadcast to every connected client), automatic reconnection (because mobile networks drop), backpressure handling, and a fallback transport for restrictive firewalls. Socket.io provides all of these as a library, with a well-documented API and a mature ecosystem. The slight overhead per message is worth the operational simplicity. Each board gets its own Socket.io room — clients join on board open, leave on close, and only receive events scoped to boards they have access to.
-
-### Why sentinel-offset ordering instead of fractional indexing
-
-The naive approach to ordering cards is `position: 1, 2, 3, 4...` — but then inserting between 2 and 3 requires renumbering everything below, which is expensive and races badly. Fractional indexing (use 2.5 between 2 and 3) avoids renumbering but accumulates floating-point precision loss after many inserts. The sentinel-offset approach used here uses large integer gaps (initial cards spaced 1024 apart) and rebalances only when consecutive cards have a gap of less than 2. Combined with a transactional `SELECT FOR UPDATE` on the affected column rows, concurrent drag operations produce deterministic outcomes without renumbering storms.
-
-### Why backward transitions require a reason
-
-Most kanban tools let you drag a card back to an earlier column silently. This loses critical workflow data — *why* did this revert happen? Was it a bug? Stakeholder feedback? Missing requirements? The backward-transition modal forces the user to type a reason (minimum length enforced) before the move completes. That reason becomes part of the audit log. Over months, teams can analyze backward-transition reasons to identify systemic workflow issues — maybe "missing acceptance criteria" appears in 30% of reverts, telling product managers exactly where to invest in better tickets.
-
-### Why a full audit log, not just activity feed
-
-Activity feeds are user-facing — they show "Haseeb moved Card X to Done." Audit logs are operations-facing — they capture *every* mutation including the previous and new values of each field, the actor's IP, the timestamp at microsecond precision, and the request ID. Activity feed entries are derived from audit log records but heavily filtered for display. The full audit log is what you query when investigating "what happened to this card on June 3rd at 2pm?" — and that question always comes up eventually in production.
-
-### Why optimistic UI with server authority
-
-Waiting for the server to confirm every drag operation feels sluggish — 200ms round-trip is perceptible. The frontend updates the UI immediately (optimistic mutation via TanStack Query), then waits for server confirmation. If the server rejects (e.g., another user moved the card concurrently), the UI rolls back to the previous state and shows a toast. Server is the source of truth, but the client doesn't wait for it for happy-path interactions. This is the same pattern Linear and Notion use.
-
-### Why JWT instead of session cookies
-
-Token-based auth scales horizontally without session affinity — any backend instance can validate any request. Sessions require sticky load balancing or a shared session store (Redis), adding operational complexity. For an API-first app with a React SPA, JWTs are the lower-friction choice. The trade-off is revocation difficulty, which is mitigated by short-lived access tokens (15m) and refresh token rotation.
+### Public site and account
+- Home, about, contact, privacy and terms pages, and a 404 page
+- Sign up, sign in, my account (name, avatar colour, password) and **delete my account** (boards pass to an editor; cards stay, shown as created by "Deleted user")
+- Light and dark theme, phone layouts for every page, guided tours
 
 ---
 
-## 🛠️ Tech Stack
+## 💡 Design decisions
 
-### Backend
-| Category | Technology |
-|----------|------------|
-| Runtime | Node.js 18+ |
-| Framework | Express.js |
-| Real-time | Socket.io 4 |
-| Database | PostgreSQL 14+ |
-| ORM | Prisma 6.x |
-| Auth | JWT (jsonwebtoken) |
-| Validation | Zod |
-| Testing | Jest + supertest |
-
-### Frontend
-| Category | Technology |
-|----------|------------|
-| Framework | React 18 |
-| Data Fetching | TanStack Query v5 |
-| Real-time Client | socket.io-client |
-| Drag & Drop | react-beautiful-dnd |
-| Forms | React Hook Form + Zod |
-| Notifications | react-hot-toast |
+- **Ordering with fractional positions.** Each card has a float `position`; a drop takes the midpoint of its new neighbours, so a move is one row update. When two neighbours get too close the column is renumbered in the same transaction. The browser uses the same rule for its optimistic move, so the card does not jump when the server answers.
+- **The server decides, the browser predicts.** A drag moves the card at once; the answer (or the socket echo) confirms it, and a refusal puts the board back.
+- **Rooms by membership.** A socket joins `board:<id>` only after the server checks membership; removing someone from a board makes their sockets leave the room straight away. Notifications go to a per-user room.
+- **Access errors say less to outsiders.** Non-members get 404 for a board (it might as well not exist); members without the role get 403.
+- **The cache is safe to lose.** Dashboard and admin answers are cached in Redis (or in memory without Redis) and dropped on every write.
+- **Due dates are calendar days**, stored as midnight UTC and read by their date, so a card due on the 24th shows the 24th in every time zone.
 
 ---
 
-## 🏗️ Architecture
+## 🛠️ Tech stack
 
-```
-┌─────────────────┐         ┌─────────────────┐
-│  React Client   │◄────────│  Express API    │
-│  (Kanban UI +   │  REST   │  (port 5000)    │
-│   Comments +    │────────►│  + JWT Auth     │
-│   Activity)     │         │                 │
-└────────┬────────┘         └────────┬────────┘
-         │                           │
-         │   WebSocket               │ Prisma
-         │   (Socket.io)             ▼
-         │                  ┌──────────────────┐
-         └─────────────────►│   PostgreSQL     │
-            Board rooms     │   8 models       │
-            Card events     │   + indexes      │
-            Comment events  └──────────────────┘
-```
-
-**Real-time event flow:**
-1. User drags Card A from "In Progress" to "Done"
-2. Frontend optimistically updates UI + sends mutation via REST
-3. Backend opens transaction, applies sentinel-offset reordering, creates activity + audit log entries
-4. Backend emits `card:moved` event to the Socket.io room for this board
-5. All other connected clients in the room receive the event, update their UI
-6. If the original user's mutation fails, frontend rolls back optimistic update
+| Layer | |
+|---|---|
+| Front end | React 19, TypeScript, Vite 7, Tailwind CSS 4, Base UI, TanStack Query, Zustand, React Hook Form + Zod, dnd-kit, Recharts, socket.io-client |
+| Back end | Node.js 22, Express 5, TypeScript, Prisma 7 (`@prisma/adapter-pg`), Zod 4, Socket.io 4.8, ioredis, winston, helmet, express-rate-limit |
+| Database | PostgreSQL |
+| Tests | Vitest + Supertest + socket.io-client (back end), Vitest (front end), a Playwright end-to-end run |
+| Hosting | Vercel (web), Render (API + Socket.io), Neon (PostgreSQL) |
 
 ---
 
-## 📋 Prerequisites
+## 🚀 Getting started
 
-- **Node.js** 18 or higher
-- **PostgreSQL** 14 or higher
-- **npm** 9+
-
----
-
-## 🚀 Getting Started
-
-### Clone
+**Needs:** Node.js 22.12+ and PostgreSQL 14+ (Redis is optional).
 
 ```bash
 git clone https://github.com/Haseebaleem/Task-Manager.git
 cd Task-Manager
-```
 
-### Backend setup
-
-```bash
+# API
 cd backend
+cp .env.example .env          # set DATABASE_URL, DATABASE_URL_TEST, JWT_SECRET (32+ characters), DEMO_MODE=true
 npm install
+npx prisma migrate deploy
+npm run seed                  # demo accounts and boards
+npm run dev                   # http://localhost:5000
 
-# Configure environment
-cp .env.example .env
-# Edit .env with PostgreSQL credentials and JWT secret
-
-# Create database
-psql -U postgres -c "CREATE DATABASE task_manager;"
-
-# Run migrations
-npx prisma migrate dev
-
-# Start backend (port 5000)
-npm run dev
-```
-
-### Frontend setup
-
-In a new terminal:
-
-```bash
-cd frontend
+# Web (second terminal)
+cd ../frontend
+cp .env.example .env          # VITE_API_URL=http://localhost:5000
 npm install
-
-# Configure environment
-cp .env.example .env
-
-# Start frontend (port 3000)
-npm start
+npm run dev                   # http://localhost:5173
 ```
 
-Open `http://localhost:3000` and register your first account. The first user gets a default workspace; create a board to start adding cards.
+### Scripts
+
+| Where | Command | What |
+|---|---|---|
+| backend | `npm run dev` | API with reload |
+| backend | `npm test` | 48 API and socket tests (uses `DATABASE_URL_TEST`, which they wipe) |
+| backend | `npm run build`, `npm run start:prod` | compile; migrate + seed + start |
+| frontend | `npm run dev`, `npm run build` | Vite dev server, production build |
+| frontend | `npm test` | 9 unit tests (due dates, board cache, filters, board keys) |
+| frontend | `npm run lint`, `npx tsc -b` | ESLint, type check |
 
 ---
 
-## 📡 API Endpoints
+## 📡 API
 
-### Authentication
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/register` | Create account |
-| POST | `/api/auth/login` | Authenticate, returns JWT |
-| GET | `/api/auth/me` | Current user profile |
+Base path `/api/v1`, JSON, `Authorization: Bearer <token>` except the auth and public routes.
 
-### Boards
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/boards` | List user's boards |
-| POST | `/api/boards` | Create board |
-| GET | `/api/boards/:id` | Board with columns and cards |
-| PATCH | `/api/boards/:id` | Update board |
-| DELETE | `/api/boards/:id` | Delete board |
+| Area | Routes |
+|---|---|
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET/PATCH/DELETE /auth/me`, `POST /auth/password` |
+| Boards | `GET/POST /boards`, `GET/PATCH/DELETE /boards/:id`, `GET /boards/:id/archived`, `GET /boards/:id/activity` |
+| Members | `POST /boards/:id/members`, `PATCH/DELETE /boards/:id/members/:userId` |
+| Columns | `POST /boards/:id/columns`, `PATCH/DELETE /columns/:id`, `POST /columns/:id/move` |
+| Labels | `POST /boards/:id/labels`, `PATCH/DELETE /labels/:id` |
+| Cards | `POST /boards/:id/cards`, `GET/PATCH/DELETE /cards/:id`, `POST /cards/:id/move` (a reason is needed when moving back), `POST /cards/:id/archive`, `POST /cards/:id/restore`, `GET /cards/:id/activity` |
+| Checklist | `POST /cards/:id/checklist`, `PATCH/DELETE /checklist/:id` |
+| Comments | `GET/POST /cards/:id/comments`, `PATCH/DELETE /comments/:id` |
+| Me | `GET /me/dashboard`, `GET /me/tasks`, `GET /notifications`, `POST /notifications/read` |
+| Admin | `GET /admin/overview`, `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/inquiries`, `PATCH/DELETE /admin/inquiries/:id` |
+| Public | `POST /public/contact`, `GET /public/demo-accounts`, `GET /health` |
 
-### Cards
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/boards/:id/cards` | Create card in column |
-| PATCH | `/api/cards/:id` | Update card fields |
-| POST | `/api/cards/:id/move` | Move card (includes reason if backward) |
-| DELETE | `/api/cards/:id` | Delete card |
-
-### Comments
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/cards/:id/comments` | List comments |
-| POST | `/api/cards/:id/comments` | Add comment |
-| PATCH | `/api/comments/:id` | Edit comment |
-| DELETE | `/api/comments/:id` | Delete comment |
-
-### Activity & Audit
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/cards/:id/activity` | Card-specific activity timeline |
-| GET | `/api/boards/:id/audit` | Board audit log (admins only) |
-
-### WebSocket Events
-| Event | Direction | Payload |
-|-------|-----------|---------|
-| `board:join` | Client → Server | `{ boardId }` |
-| `card:created` | Server → Clients | `{ card }` |
-| `card:moved` | Server → Clients | `{ cardId, from, to, reason? }` |
-| `card:updated` | Server → Clients | `{ card }` |
-| `comment:added` | Server → Clients | `{ comment }` |
+Socket events from the server: `card:upsert`, `card:remove`, `card:detail`, `board:changed`, `board:deleted`, `board:removed`, `presence`, `notification:new`, `demo:reset`. From the browser: `board:join`, `board:leave`, `card:viewing`.
 
 ---
 
-## 📁 Project Structure
+## 📁 Project structure
 
 ```
-Task-Manager/
-├── backend/
-│   ├── src/
-│   │   ├── config/         # Prisma singleton, Socket.io setup
-│   │   ├── controllers/    # Auth, boards, cards, comments, activity
-│   │   ├── middleware/     # Auth, role, error, validation
-│   │   ├── routes/
-│   │   ├── services/       # Card ordering, audit logging
-│   │   ├── sockets/        # Socket.io event handlers
-│   │   ├── utils/
-│   │   ├── validators/     # Zod schemas
-│   │   └── index.js
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── migrations/
-│   ├── tests/
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── board/      # BoardView, Column, Card
-│   │   │   ├── card/       # CardModal with tabbed interface
-│   │   │   ├── comments/   # CommentsTab
-│   │   │   └── activity/   # ActivityTab
-│   │   ├── hooks/          # useSocket, useBoard, useCards
-│   │   ├── stores/         # Zustand stores
-│   │   ├── pages/
-│   │   └── App.js
-│   └── package.json
-├── .gitignore
-├── LICENSE
-└── README.md
+backend/
+  prisma/                 schema and migrations
+  src/
+    config/               env (validated), logger, prisma, redis
+    middleware/           auth, validation, rate limits, errors
+    validators/           Zod schemas per area
+    routes/ controllers/  thin HTTP layer
+    services/             access, board, card, activity, notification, me, auth, admin, demo…
+    socket/               connection auth, rooms, presence, event helpers
+  tests/                  auth, boards, cards, me, admin, socket
+frontend/src/
+  app/                    providers, router, guards
+  layouts/                public site, sign-in, app shell
+  features/
+    boards/               board page, canvas, card panel, dialogs, hooks, cache helpers
+    dashboard/ tasks/ notifications/ admin/ auth/ site/ tour/
+  components/             ui (Base UI wrappers), common, charts, layout
+  styles/                 design tokens (violet to magenta), utilities
 ```
 
 ---
 
-## 🔐 Security Practices
+## 🔐 Security
 
-- JWT tokens with strong secret (loaded from env, never committed)
-- bcrypt password hashing (10 rounds) — never plain text
-- Socket.io connections authenticated with JWT — connection rejected if token invalid
-- Board membership verified before allowing room join (preventing unauthorized event subscription)
-- Role-based card permissions (owner can delete, members can edit, viewers read-only)
-- All mutations logged in audit table with actor ID and timestamp
-- Comment edits preserve original (creates new version, doesn't overwrite)
-- Prisma's parameterized queries prevent SQL injection
-- CORS configured to frontend origin only
-- `.env` gitignored, `.env.example` committed with placeholders
-
----
-
-## 🧪 Testing
-
-Integration tests cover authentication, board CRUD, card operations with concurrent ordering, comment lifecycle, audit log generation, and Socket.io event emission:
-
-```bash
-cd backend
-npm test
-```
-
-**Coverage:** 38 test assertions across authentication flows, board management, card ordering with concurrent updates, comment threading, activity feed generation, and WebSocket event delivery.
-
----
-
-## 🗺️ Roadmap
-
-### Collaboration
-- [ ] @mentions in comments with notifications
-- [ ] Card watchers — get notified of changes to specific cards
-- [ ] Card linking (depends-on, related-to)
-- [ ] Subtask checklists with completion tracking
-
-### Workflow
-- [ ] Custom column workflows per board (not just default 3 columns)
-- [ ] WIP limits per column with visual warnings
-- [ ] Automation rules (auto-move on label, auto-assign on creation)
-- [ ] Recurring cards for repeating tasks
-
-### Analytics
-- [ ] Cycle time and lead time charts
-- [ ] Backward-transition reason analysis (what's blocking your team?)
-- [ ] Burn-down charts for time-boxed work
-- [ ] Per-member workload visibility
-
-### Integrations
-- [ ] Slack notifications on board events
-- [ ] Email digest for daily activity
-- [ ] Webhook system for external integrations
-- [ ] iCal feed for cards with due dates
+- Passwords hashed with bcrypt; 10+ characters with upper case, lower case and a digit
+- Every request validated with Zod; board roles checked on the server for every route and socket event
+- Rate limits on sign-in, sign-up and the contact form, and a honeypot field on the contact form
+- Suspended accounts are refused on their next request and their open sockets are closed
+- Helmet headers, CORS limited to the web origin, sign-in tokens that expire after 7 days
 
 ---
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file. Use it as a reference, starting point, or learning resource.
-
----
+MIT, see [LICENSE](LICENSE).
 
 ## 👤 Author
 
-**Haseeb Aleem**
-Senior Full Stack Developer & Team Lead
-
-- 💼 **LinkedIn:** [linkedin.com/in/haseeb-aleem-dev](https://www.linkedin.com/in/haseeb-aleem-dev/)
-- 💻 **GitHub:** [github.com/Haseebaleem](https://github.com/Haseebaleem)
-- 📧 **Email:** haseebaleem2802@gmail.com
-- 📍 **Location:** Riyadh, Saudi Arabia
-
----
-
-⭐ If you found this project useful, consider giving it a star.
+**Haseeb Aleem**, Senior Full Stack Developer & Team Lead
+[LinkedIn](https://www.linkedin.com/in/haseeb-aleem-dev/) · [GitHub](https://github.com/Haseebaleem)

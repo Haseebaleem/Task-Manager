@@ -1,0 +1,22 @@
+/** TanStack Query keys, one place, so invalidation matches what was cached. */
+export const qk = {
+  me: ["me"] as const,
+  demoAccounts: ["demo-accounts"] as const,
+  boards: ["boards"] as const,
+  board: (id: string) => ["board", id] as const,
+  archived: (id: string) => ["board", id, "archived"] as const,
+  boardActivity: (id: string, page: number) => ["board", id, "activity", page] as const,
+  card: (id: string) => ["card", id] as const,
+  cardComments: (id: string) => ["card", id, "comments"] as const,
+  cardActivity: (id: string) => ["card", id, "activity"] as const,
+  dashboard: ["dashboard"] as const,
+  tasks: (params: object) => ["tasks", params] as const,
+  tasksAll: ["tasks"] as const,
+  notifications: (params: object) => ["notifications", params] as const,
+  notificationsAll: ["notifications"] as const,
+  adminOverview: ["admin", "overview"] as const,
+  adminUsers: (params: object) => ["admin", "users", params] as const,
+  adminUsersAll: ["admin", "users"] as const,
+  inquiries: (params: object) => ["admin", "inquiries", params] as const,
+  inquiriesAll: ["admin", "inquiries"] as const,
+};

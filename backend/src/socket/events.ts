@@ -42,3 +42,8 @@ export const kickFromBoard = async (boardId: string, userId: string) => {
     s.emit("board:removed", { boardId });
   }
 };
+
+/** A suspended account: close its open tabs' sockets (their next request is refused too). */
+export const disconnectUser = (userId: string) => {
+  io?.in(userRoom(userId)).disconnectSockets(true);
+};

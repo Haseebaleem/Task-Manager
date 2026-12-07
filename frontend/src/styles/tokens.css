@@ -1,0 +1,146 @@
+/*
+ * Design tokens: the Task-Manager "Sprint" identity.
+ * Indigo-violet is the brand (focus, momentum); the signature gradient runs violet -> magenta.
+ * Neutrals are cool ink with a faint violet cast. Status colours sit on their own hues
+ * (green / amber / red / sky) so they never read as the brand.
+ * Light is a calm paper white; dark is a deep ink board.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.983 0.004 285);
+  --foreground: oklch(0.21 0.025 285);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.025 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.025 285);
+
+  --primary: oklch(0.52 0.21 283);            /* sprint violet: white text passes AA */
+  --primary-foreground: oklch(0.99 0.005 285);
+  --brand: oklch(0.47 0.19 288);              /* deep violet for text and badges */
+  --brand-glow: oklch(0.66 0.22 345);         /* magenta end of the gradient */
+  --brand-foreground: oklch(0.99 0.005 285);
+
+  --secondary: oklch(0.957 0.009 285);
+  --secondary-foreground: oklch(0.28 0.04 285);
+  --muted: oklch(0.963 0.007 285);
+  --muted-foreground: oklch(0.5 0.022 285);
+  --accent: oklch(0.948 0.022 285);
+  --accent-foreground: oklch(0.3 0.09 285);
+
+  --success: oklch(0.52 0.13 150);
+  --success-foreground: oklch(0.99 0 0);
+  --danger: oklch(0.56 0.2 25);
+  --danger-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.57 0.13 65);
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.55 0.13 230);
+
+  --border: oklch(0.915 0.01 285);
+  --input: oklch(0.895 0.012 285);
+  --ring: oklch(0.55 0.2 283);
+
+  --sidebar: oklch(0.972 0.007 285);
+  --sidebar-foreground: oklch(0.31 0.03 285);
+  --sidebar-accent: oklch(0.935 0.03 285);
+
+  /* Board canvas: a little darker than the page so columns stand out. */
+  --board: oklch(0.955 0.012 285);
+  --column: oklch(0.937 0.014 285);
+
+  --brand-gradient: linear-gradient(135deg, var(--primary) 0%, var(--brand-glow) 100%);
+  --surface-glass: oklch(1 0 0 / 0.8);
+  --grid-line: oklch(0.52 0.21 283 / 0.07);
+  --shadow-elev: 0 1px 2px oklch(0.2 0.04 285 / 0.05), 0 8px 24px -12px oklch(0.2 0.04 285 / 0.16);
+  --shadow-card: 0 1px 2px oklch(0.2 0.04 285 / 0.07), 0 1px 1px oklch(0.2 0.04 285 / 0.04);
+
+  /* Chart series: violet, magenta, teal, amber, sky, slate. */
+  --chart-1: oklch(0.58 0.2 283);
+  --chart-2: oklch(0.66 0.2 345);
+  --chart-3: oklch(0.62 0.11 185);
+  --chart-4: oklch(0.74 0.14 75);
+  --chart-5: oklch(0.64 0.13 235);
+  --chart-6: oklch(0.6 0.02 285);
+
+  /* Board and label colours (one mid tone each; chips mix it with the surface). */
+  --tag-red: oklch(0.6 0.2 25);
+  --tag-orange: oklch(0.68 0.17 50);
+  --tag-amber: oklch(0.74 0.15 80);
+  --tag-lime: oklch(0.72 0.17 130);
+  --tag-green: oklch(0.62 0.15 150);
+  --tag-teal: oklch(0.63 0.11 185);
+  --tag-sky: oklch(0.66 0.13 230);
+  --tag-blue: oklch(0.58 0.17 260);
+  --tag-indigo: oklch(0.55 0.18 275);
+  --tag-violet: oklch(0.56 0.21 293);
+  --tag-pink: oklch(0.65 0.2 350);
+  --tag-rose: oklch(0.62 0.2 12);
+  --tag-slate: oklch(0.56 0.03 260);
+}
+
+.dark {
+  --background: oklch(0.152 0.018 285);
+  --foreground: oklch(0.945 0.008 285);
+  --card: oklch(0.195 0.02 285);
+  --card-foreground: oklch(0.945 0.008 285);
+  --popover: oklch(0.21 0.022 285);
+  --popover-foreground: oklch(0.945 0.008 285);
+
+  --primary: oklch(0.72 0.16 285);
+  --primary-foreground: oklch(0.17 0.04 285);
+  --brand: oklch(0.8 0.13 290);
+  --brand-glow: oklch(0.74 0.19 345);
+  --brand-foreground: oklch(0.17 0.04 285);
+
+  --secondary: oklch(0.25 0.022 285);
+  --secondary-foreground: oklch(0.9 0.01 285);
+  --muted: oklch(0.235 0.02 285);
+  --muted-foreground: oklch(0.7 0.02 285);
+  --accent: oklch(0.275 0.04 285);
+  --accent-foreground: oklch(0.93 0.03 285);
+
+  --success: oklch(0.76 0.14 150);
+  --success-foreground: oklch(0.17 0.03 150);
+  --danger: oklch(0.71 0.17 22);
+  --danger-foreground: oklch(0.17 0.03 22);
+  --warning: oklch(0.8 0.13 75);
+  --warning-foreground: oklch(0.18 0.03 75);
+  --info: oklch(0.75 0.11 230);
+
+  --border: oklch(0.285 0.022 285);
+  --input: oklch(0.32 0.024 285);
+  --ring: oklch(0.72 0.16 285);
+
+  --sidebar: oklch(0.17 0.019 285);
+  --sidebar-foreground: oklch(0.86 0.012 285);
+  --sidebar-accent: oklch(0.26 0.04 285);
+
+  --board: oklch(0.135 0.018 285);
+  --column: oklch(0.18 0.02 285);
+
+  --surface-glass: oklch(0.195 0.02 285 / 0.74);
+  --grid-line: oklch(0.8 0.13 290 / 0.06);
+  --shadow-elev: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -16px oklch(0 0 0 / 0.6);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.35);
+
+  --chart-1: oklch(0.72 0.16 285);
+  --chart-2: oklch(0.74 0.18 345);
+  --chart-3: oklch(0.74 0.11 185);
+  --chart-4: oklch(0.8 0.13 75);
+  --chart-5: oklch(0.74 0.11 235);
+  --chart-6: oklch(0.7 0.02 285);
+
+  --tag-red: oklch(0.7 0.17 25);
+  --tag-orange: oklch(0.75 0.15 50);
+  --tag-amber: oklch(0.8 0.13 80);
+  --tag-lime: oklch(0.8 0.16 130);
+  --tag-green: oklch(0.74 0.14 150);
+  --tag-teal: oklch(0.74 0.1 185);
+  --tag-sky: oklch(0.76 0.11 230);
+  --tag-blue: oklch(0.7 0.14 260);
+  --tag-indigo: oklch(0.68 0.15 275);
+  --tag-violet: oklch(0.72 0.16 293);
+  --tag-pink: oklch(0.76 0.16 350);
+  --tag-rose: oklch(0.72 0.17 12);
+  --tag-slate: oklch(0.7 0.03 260);
+}

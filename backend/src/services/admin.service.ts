@@ -4,6 +4,7 @@ import type { Prisma, Role } from "../generated/prisma/client.js";
 import { addDays, isoDay, startOfDayUTC } from "../utils/dates.js";
 import { AppError } from "../utils/errors.js";
 import { paged, skipTake } from "../utils/pagination.js";
+import { disconnectUser } from "../socket/events.js";
 import { isDemoAccount } from "./demo.service.js";
 
 const GHOST = "deleted-user@task-manager.invalid";
@@ -59,5 +60,7 @@ export async function updateUser(adminId: string, id: string, data: { suspended?
   if (!user || user.email === GHOST) throw AppError.notFound("User not found");
   if (env.DEMO_MODE && isDemoAccount(user.email)) throw AppError.forbidden("Demo accounts stay as they are so everyone can sign in");
   const clean = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined));
-  return prisma.user.update({ where: { id }, data: clean, select: { id: true, suspended: true, role: true } });
+  const updated = await prisma.user.update({ where: { id }, data: clean, select: { id: true, suspended: true, role: true } });
+  if (updated.suspended) disconnectUser(id);
+  return updated;
 }

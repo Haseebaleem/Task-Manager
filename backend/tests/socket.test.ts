@@ -81,4 +81,13 @@ describe("realtime", () => {
     await api().post(`${V}/boards/${b.boardId}/cards`).set(bearer(t.owner)).send({ columnId: b.todo, title: "For Vera", assigneeIds: [(await prisma.user.findUniqueOrThrow({ where: { email: "viewer@test.local" } })).id] });
     expect(await got).toMatchObject({ type: "ASSIGNED", actor: { name: "Olivia Owner" } });
   });
+
+  it("closes a suspended user's open sockets", async () => {
+    const outsider = await open(t.outsider);
+    const closed = next<string>(outsider, "disconnect");
+    const id = (await prisma.user.findUniqueOrThrow({ where: { email: "outsider@test.local" } })).id;
+    const res = await api().patch(`${V}/admin/users/${id}`).set(bearer(t.admin)).send({ suspended: true });
+    expect(res.status).toBe(200);
+    expect(await closed).toBe("io server disconnect");
+  });
 });

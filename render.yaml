@@ -1,4 +1,4 @@
-# Render Blueprint: the API (HTTP + Socket.io) as one always-on Node web service.
+# Render Blueprint: the API (HTTP + Socket.io) as one Node web service.
 # The frontend is a static site on Vercel; the database is PostgreSQL (Neon).
 services:
   - type: web
@@ -6,18 +6,26 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm ci --include=dev && npx prisma generate
-    # Applies migrations and the idempotent demo seed, then starts the server.
+    buildCommand: npm ci --include=dev && npm run build
+    # Applies migrations, adds the demo accounts and boards if missing, then starts the server.
     startCommand: npm run start:prod
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: JWT_ACCESS_SECRET
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: JWT_SECRET
         generateValue: true
-      - key: JWT_ACCESS_EXPIRES_IN
-        value: 1d
+      - key: JWT_EXPIRES_IN
+        value: 7d
       - key: DATABASE_URL
-        sync: false # direct (non-pooled) PostgreSQL URL
-      - key: FRONTEND_URL
-        sync: false # e.g. https://task-manager-web.vercel.app
+        sync: false # PostgreSQL URL (Neon)
+      - key: CLIENT_URL
+        sync: false # e.g. https://task-manager-web-gray.vercel.app
+      - key: DEMO_MODE
+        value: "true"
+      - key: CRON_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        sync: false # optional; empty = in-process cache

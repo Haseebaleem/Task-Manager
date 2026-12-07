@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Task-Manager · Real-time boards for small teams</title>
+    <meta name="description" content="Kanban boards that update live for everyone: assign people, set due dates, talk on the card with @mentions, and see what moved and why. Try the live demo." />
+    <meta name="theme-color" content="#6d3fd1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Task-Manager" />
+    <meta property="og:description" content="Real-time Kanban boards for small teams. Live demo with four teammates and an admin." />
+    <script>
+      // Theme before the first paint, so dark mode never flashes white.
+      (function () {
+        try {
+          var t = localStorage.getItem("tm:theme");
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-C44fzb-I.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-4Qgy52Ao.js">
+    <link rel="modulepreload" crossorigin href="/assets/data-CPVZ0xRR.js">
+    <link rel="modulepreload" crossorigin href="/assets/charts-BKRMntmk.js">
+    <link rel="modulepreload" crossorigin href="/assets/ui-NgsZfwTG.js">
+    <link rel="modulepreload" crossorigin href="/assets/realtime-D4ojaD7v.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-MW5-FaCf.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Task-Manager needs JavaScript.</noscript>
+  </body>
+</html>
